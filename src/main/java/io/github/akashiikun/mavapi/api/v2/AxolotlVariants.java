@@ -60,11 +60,11 @@ public class AxolotlVariants {
 	}
 
 	public static void setVariant(Axolotl axolotl, Holder<AxolotlVariant> variantHolder) {
-		((AxolotlExtension) axolotl).setVariant(variantHolder);
+		((AxolotlExtension) axolotl).mavapi$setVariant(variantHolder);
 	}
 
 	public static Holder<AxolotlVariant> getVariant(Axolotl axolotl) {
-		return ((AxolotlExtension) axolotl).getVariant();
+		return ((AxolotlExtension) axolotl).mavapi$getVariant();
 	}
 
 	public static Optional<? extends Holder<AxolotlVariant>> getBucketVariant(RegistryAccess access, DataComponentGetter dataComponentGetter) {

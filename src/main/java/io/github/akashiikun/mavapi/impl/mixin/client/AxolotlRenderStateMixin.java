@@ -16,12 +16,12 @@ public class AxolotlRenderStateMixin implements AxolotlRenderStateExtension {
 	@Unique
 	private AxolotlVariant variant;
 	@Override
-	public AxolotlVariant getVariant() {
+	public AxolotlVariant mavapi$getVariant() {
 		return this.variant;
 	}
 
 	@Override
-	public void setVariant(AxolotlVariant variant) {
+	public void mavapi$setVariant(AxolotlVariant variant) {
 		this.variant = variant;
 	}
 }

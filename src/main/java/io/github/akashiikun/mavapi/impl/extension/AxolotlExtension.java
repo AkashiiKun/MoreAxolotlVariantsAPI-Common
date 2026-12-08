@@ -10,7 +10,7 @@ import net.minecraft.core.Holder;
 
 @SuppressWarnings("NullableProblems")
 public interface AxolotlExtension {
-	void setVariant(Holder<AxolotlVariant> holder);
+	void mavapi$setVariant(Holder<AxolotlVariant> holder);
 
-	public Holder<AxolotlVariant> getVariant();
+	public Holder<AxolotlVariant> mavapi$getVariant();
 }

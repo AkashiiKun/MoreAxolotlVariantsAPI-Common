@@ -161,6 +161,10 @@ stonecutter {
             direction = eval(current.version, ">=26.1")
             replace("FabricTrackedDataRegistry", "FabricEntityDataRegistry")
         }
+        string {
+            direction = eval(current.version, ">=26.1")
+            replace("accessWidener v1 named", "accessWidener v1 official")
+        }
     }
 }
 
@@ -312,6 +316,8 @@ publishMods {
             accessToken = findProperty("curseforge.token")?.toString()
             minecraftVersions.addAll(stableMCVersions)
             minecraftVersions.addAll(versionList("pub.curseMC"))
+            client = true
+            server = true
 
             announcementTitle = "Download $mcVersion for ${loader.replaceFirstChar { it.uppercase() }} from CurseForge"
 

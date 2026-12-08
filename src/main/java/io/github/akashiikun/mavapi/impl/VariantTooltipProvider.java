@@ -8,14 +8,15 @@ package io.github.akashiikun.mavapi.impl;
 import io.github.akashiikun.mavapi.api.v2.AxolotlVariant;
 import io.github.akashiikun.mavapi.api.v2.AxolotlVariants;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 //? if >=26.2 {
 import net.minecraft.locale.Language;
-//?}
+//?} else {
+/*import net.minecraft.client.resources.language.I18n;
+*///?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.TooltipProvider;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Locale;
 import java.util.Optional;
@@ -36,7 +38,7 @@ public final class VariantTooltipProvider implements TooltipProvider {
 	private final @Nullable Holder<AxolotlVariant> variantHolder;
 	private final boolean legacy;
 
-	public VariantTooltipProvider(Holder<AxolotlVariant> variantHolder) {
+	public VariantTooltipProvider(@org.jspecify.annotations.Nullable Holder<AxolotlVariant> variantHolder) {
 		this.variantHolder = variantHolder;
 		this.legacy = false;
 	}
@@ -47,10 +49,9 @@ public final class VariantTooltipProvider implements TooltipProvider {
 	}
 
 	@Override
-	public void addToTooltip(Item.TooltipContext context, Consumer<Component> tooltipAdder, TooltipFlag flag, DataComponentGetter componentGetter) {
+	public void addToTooltip(Item.@NonNull TooltipContext context, @NonNull Consumer<Component> tooltipAdder, @NonNull TooltipFlag flag, DataComponentGetter componentGetter) {
 		Optional<ResourceKey<AxolotlVariant>> axolotlVariantResourceKey = variantHolder == null ? Optional.empty() : variantHolder.unwrapKey();
 		MutableComponent component;
-		@SuppressWarnings("MixinInnerClass")
 		enum Age {
 			ADULT("mavapi.bucket.translation.adult"),
 			BABY("mavapi.bucket.translation.baby");

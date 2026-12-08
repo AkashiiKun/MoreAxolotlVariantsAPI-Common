@@ -1,13 +1,13 @@
-# More Axolotl Variants API 2.2.0
+# More Axolotl Variants API 2.3.2
 
-### 2.2.0 targets
+### 2.3.2 targets
 
-|                             | Fabric | NeoForge |
-|:----------------------------|--------|----------|
-| 26.3 Pre-Release 2          | ✅      | ❌        |
+|        | Fabric | NeoForge |
+|:-------|--------|----------|
+| 26.3   | ✅      | ❌        |
+| 26.2   | ✅      | ❌        |
+| 26.1.1 | ✅      | ❌        |
 
 ### Changes
 
-- Add support for Minecraft 26.3 Pre-Release 2.
-- Add Spanish Translation
-- Add Korean Translation [#26](https://github.com/AkashiiKun/MoreAxolotlVariantsAPI-Common/pull/26)
+- Add support for Minecraft 26.3.

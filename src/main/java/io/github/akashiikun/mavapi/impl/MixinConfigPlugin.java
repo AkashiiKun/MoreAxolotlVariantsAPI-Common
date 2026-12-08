@@ -27,10 +27,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.IntStream;
 
 public class MixinConfigPlugin implements IMixinConfigPlugin {
@@ -39,7 +36,7 @@ public class MixinConfigPlugin implements IMixinConfigPlugin {
 	public void onLoad(String mixinPackage) {
 		byte[] bytes = null;
 		try {
-			bytes = MixinConfigPlugin.class.getResourceAsStream("/io/github/akashiikun/mavapi/impl/asm/_Dummy.class").readAllBytes();
+			bytes = Objects.requireNonNull(MixinConfigPlugin.class.getResourceAsStream("/io/github/akashiikun/mavapi/impl/asm/_Dummy.class")).readAllBytes();
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		}
@@ -50,10 +47,7 @@ public class MixinConfigPlugin implements IMixinConfigPlugin {
 				return new MethodVisitor(Opcodes.ASM9) {
 					@Override
 					public AnnotationVisitor visitAnnotation(String descriptor, boolean visible) {
-						if (false) {
-							System.out.println(descriptor + ", " + visible);
-						}
-						return new AnnotationVisitor(Opcodes.ASM9) {
+                        return new AnnotationVisitor(Opcodes.ASM9) {
 							@Override
 							public void visit(String name, Object value) {
 								if ("Lio/github/akashiikun/mavapi/impl/asm/_Dummy$Name;".equals(descriptor) && "value".equals(name) && value instanceof String string) {
@@ -72,33 +66,10 @@ public class MixinConfigPlugin implements IMixinConfigPlugin {
 		};
 		reader.accept(visitor, 0);
 
-		if (false) {
-			System.out.println(nameMap);
-		}
-	}
-
-	@Override
-	public String getRefMapperConfig() {
-		return null;
-	}
-
-	@Override
-	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-		return true;
-	}
-
-	@Override
-	public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
-
-	}
-
-	@Override
-	public List<String> getMixins() {
-		return null;
-	}
+    }
 
 
-	public static String Axolotl$Variant() {
+    public static String Axolotl$Variant() {
 		return nameMap.get("Axolotl$Variant");
 	}
 
@@ -166,11 +137,7 @@ public class MixinConfigPlugin implements IMixinConfigPlugin {
 					if (abstractInsnNode == to) adding = true;
 				}
 				readAdditionalSaveData.instructions = list;
-				if (false) {
-					System.out.println("Printing: " + printer.text);
-					printer.print(new PrintWriter(System.out));
-				}
-			}
+            }
 
 			{
 				MethodNode getBreedOffspring = targetClass.methods.stream().filter(a -> a.name.equals(getBreedOffspring())).findFirst().orElseThrow();
@@ -191,11 +158,8 @@ public class MixinConfigPlugin implements IMixinConfigPlugin {
 				AbstractInsnNode upTo = null;
 				// Find a call to Mob#setPersistenceRequired()
 				for (AbstractInsnNode instruction : getBreedOffspring.instructions) {
-					if (instruction instanceof MethodInsnNode insnNode && insnNode.getOpcode() == Opcodes.INVOKEVIRTUAL && ((MethodInsnNode) instruction).name.equals(setPersistenceRequired())) {
-						if (false) {
-							System.out.println(insnNode.name + " " + insnNode.owner + " " + insnNode.desc);
-						}
-						upTo = instruction;
+					if (instruction instanceof MethodInsnNode insnNode && insnNode.getOpcode() == Opcodes.INVOKEVIRTUAL && insnNode.name.equals(setPersistenceRequired())) {
+                        upTo = instruction;
 						break;
 					}
 				}
@@ -216,16 +180,8 @@ public class MixinConfigPlugin implements IMixinConfigPlugin {
 					if (abstractInsnNode == to) adding = true;
 				}
 				getBreedOffspring.instructions = list;
-				if (false) {
-					System.out.println("Printing: " + printer.text);
-					printer.print(new PrintWriter(System.out));
-				}
-			}
+            }
 		}
 	}
 
-	@Override
-	public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-
-	}
 }

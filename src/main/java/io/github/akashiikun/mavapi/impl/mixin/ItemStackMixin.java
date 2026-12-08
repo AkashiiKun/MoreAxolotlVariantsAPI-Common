@@ -10,7 +10,6 @@ import io.github.akashiikun.mavapi.api.v2.MavApiDataComponents;
 import io.github.akashiikun.mavapi.impl.VariantTooltipProvider;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentHolder;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.network.chat.Component;
@@ -37,27 +36,27 @@ public abstract class ItemStackMixin implements DataComponentHolder {
 	private PatchedDataComponentMap components;
 
 	@Inject(method = "addDetailsToTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item;appendHoverText(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Lnet/minecraft/world/item/component/TooltipDisplay;Ljava/util/function/Consumer;Lnet/minecraft/world/item/TooltipFlag;)V", shift = At.Shift.AFTER))
-	void mavapi$addDetailsToTooltip(Item.TooltipContext context, TooltipDisplay tooltipDisplay, Player player, TooltipFlag tooltipFlag, Consumer<Component> tooltipAdder, CallbackInfo ci) {
-		this.mavapi$addToTooltip(MavApiDataComponents.AXOLOTL_VARIANT, context, tooltipDisplay, tooltipAdder, tooltipFlag);
-		this.mavapi$addToTooltip2(DataComponents.AXOLOTL_VARIANT, context, tooltipDisplay, tooltipAdder, tooltipFlag);
+	void mavapi$addDetailsToTooltip(Item.TooltipContext context, TooltipDisplay display, Player player, TooltipFlag tooltipFlag, Consumer<Component> builder, CallbackInfo ci) {
+		this.mavapi$addToTooltip(context, display, builder, tooltipFlag);
+		this.mavapi$addToTooltip2(context, display, builder, tooltipFlag);
 	}
 
 	@Unique
 	private void mavapi$addToTooltip(
-			DataComponentType<Holder<AxolotlVariant>> component, Item.TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag tooltipFlag
+			Item.TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag tooltipFlag
 	) {
-		Holder<AxolotlVariant> tooltipProvider = this.get(component);
-		if (tooltipProvider != null && tooltipDisplay.shows(component)) {
+		Holder<AxolotlVariant> tooltipProvider = this.get(MavApiDataComponents.AXOLOTL_VARIANT);
+		if (tooltipProvider != null && tooltipDisplay.shows(MavApiDataComponents.AXOLOTL_VARIANT)) {
 			new VariantTooltipProvider(tooltipProvider).addToTooltip(context, tooltipAdder, tooltipFlag, this.components);
 		}
 	}
 
 	@Unique
 	private void mavapi$addToTooltip2(
-			DataComponentType<Axolotl.Variant> component, Item.TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag tooltipFlag
+			Item.TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag tooltipFlag
 	) {
-		Axolotl.Variant tooltipProvider = this.get(component);
-		if (tooltipProvider != null && tooltipDisplay.shows(component)) {
+		Axolotl.Variant tooltipProvider = this.get(DataComponents.AXOLOTL_VARIANT);
+		if (tooltipProvider != null && tooltipDisplay.shows(DataComponents.AXOLOTL_VARIANT)) {
 			new VariantTooltipProvider(context.registries(), tooltipProvider).addToTooltip(context, tooltipAdder, tooltipFlag, this.components);
 		}
 	}

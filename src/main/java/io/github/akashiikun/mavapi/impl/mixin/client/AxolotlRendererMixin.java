@@ -28,7 +28,7 @@ public class AxolotlRendererMixin {
 	 */
 	@Overwrite
 	public Identifier getTextureLocation(AxolotlRenderState axolotlRenderState) {
-		return ((AxolotlRenderStateExtension) axolotlRenderState).getVariant() == null ? MissingTextureAtlasSprite.getLocation() : getAxolotlTextureFromVariant(((AxolotlRenderStateExtension) axolotlRenderState).getVariant(), axolotlRenderState.isBaby);
+		return ((AxolotlRenderStateExtension) axolotlRenderState).mavapi$getVariant() == null ? MissingTextureAtlasSprite.getLocation() : getAxolotlTextureFromVariant(((AxolotlRenderStateExtension) axolotlRenderState).mavapi$getVariant(), axolotlRenderState.isBaby);
 	}
 
 	@Unique
@@ -37,7 +37,7 @@ public class AxolotlRendererMixin {
 	}
 
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/animal/axolotl/Axolotl;Lnet/minecraft/client/renderer/entity/state/AxolotlRenderState;F)V", at = @At("RETURN"))
-	void mavapi$extractRenderState(Axolotl axolotl, AxolotlRenderState axolotlRenderState, float f, CallbackInfo ci) {
-		((AxolotlRenderStateExtension) axolotlRenderState).setVariant(AxolotlVariants.getVariant(axolotl).value());
+	void mavapi$extractRenderState(Axolotl entity, AxolotlRenderState state, float f, CallbackInfo ci) {
+		((AxolotlRenderStateExtension) state).mavapi$setVariant(AxolotlVariants.getVariant(entity).value());
 	}
 }

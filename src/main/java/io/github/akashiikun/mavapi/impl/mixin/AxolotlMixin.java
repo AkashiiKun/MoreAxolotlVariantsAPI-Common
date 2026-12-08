@@ -88,7 +88,7 @@ public abstract class AxolotlMixin extends LivingEntity implements AxolotlExtens
 
 	@Redirect(method = "addAdditionalSaveData", at = @At(value = "INVOKE", target = /*? if >=1.21.6 {*/"Lnet/minecraft/world/level/storage/ValueOutput;store(Ljava/lang/String;Lcom/mojang/serialization/Codec;Ljava/lang/Object;)V"/*?} else {*//*"Lnet/minecraft/nbt/CompoundTag;store(Ljava/lang/String;Lcom/mojang/serialization/Codec;Ljava/lang/Object;)V"*//*?}*/)) // watch this just incase mojang adds more
 	<T> void mavapi$addAdditionalSaveData(/*? if >=1.21.6 {*/ValueOutput/*?} else {*//*CompoundTag*//*?}*/ output, String string, Codec<T> tCodec, T t) {
-		VariantUtils.writeVariant(output, this.getVariant());
+		VariantUtils.writeVariant(output, this.mavapi$getVariant());
 	}
 
 	// make vanilla getVariant always return the default.
@@ -100,7 +100,7 @@ public abstract class AxolotlMixin extends LivingEntity implements AxolotlExtens
 	// make vanilla setVariant set the mavapi variant if possible. vanilla setVariant should only be called in mods without mavapi compatibility.
 	@Inject(method = "setVariant", at = @At("HEAD"), cancellable = true)
 	void mavapi$setVariant(Axolotl.Variant variant, CallbackInfo ci) {
-		registryAccess().get(AxolotlVariants.fromVanilla(variant)).ifPresent(this::setVariant);
+		registryAccess().get(AxolotlVariants.fromVanilla(variant)).ifPresent(this::mavapi$setVariant);
 		ci.cancel();
 	}
 
@@ -125,74 +125,74 @@ public abstract class AxolotlMixin extends LivingEntity implements AxolotlExtens
 	// Read mavapi's variant, not vanilla's "Variant"
 	@Inject(method = "readAdditionalSaveData", at = @At("RETURN"))
 	void mavapi$readAdditionalSaveData(/*? if >=1.21.6 {*/ValueInput/*?} else {*//*CompoundTag*//*?}*/ input, CallbackInfo ci) {
-		if (!readLegacyVariant(input)) VariantUtils.readVariant(input, /*? if <1.21.6 {*//*registryAccess(),*//*?}*/ MavApiRegistries.AXOLOTL_VARIANT).ifPresent(this::setVariant);
+		if (!readLegacyVariant(input)) VariantUtils.readVariant(input, /*? if <1.21.6 {*//*registryAccess(),*//*?}*/ MavApiRegistries.AXOLOTL_VARIANT).ifPresent(this::mavapi$setVariant);
 	}
 
 	// Read vanilla's "Variant", as well as mavapi v1's "Variant"
 	@Unique
 	private boolean readLegacyVariant(/*? if >=1.21.6 {*/ValueInput/*?} else {*//*CompoundTag*//*?}*/ input) {
-		Axolotl.Variant legacyVariant = input.read("Variant", Axolotl.Variant.LEGACY_CODEC).orElse(null);
+		Axolotl.Variant legacyVariant = input.read("Variant", Axolotl.Variant.CODEC).orElse(null);
 		// Handle vanilla's variant
 		if (legacyVariant != null) {
 			Optional<Holder.Reference<AxolotlVariant>> axolotlVariantReference = registryAccess().get(AxolotlVariants.fromVanilla(legacyVariant));
-			axolotlVariantReference.ifPresent(this::setVariant);
+			axolotlVariantReference.ifPresent(this::mavapi$setVariant);
 			return true; // even if this fails to set, there's a Variant so "variant" shouldn't be used.
 		}
 		Identifier mavApiV1Variant = input.read("Variant", Identifier.CODEC).orElse(null);
 		// Handle mavapi v1's variant
 		if (mavApiV1Variant != null) {
 			Optional<Holder.Reference<AxolotlVariant>> axolotlVariantReference = registryAccess().lookupOrThrow(MavApiRegistries.AXOLOTL_VARIANT).get(mavApiV1Variant);
-			axolotlVariantReference.ifPresent(this::setVariant);
+			axolotlVariantReference.ifPresent(this::mavapi$setVariant);
 			return true; // even if this fails to set, there's a Variant so "variant" shouldn't be used.
 		}
 		return false;
 	}
 
 	@Inject(method = "get", at = @At("HEAD"), cancellable = true)
-	<T> void mavapi$get(DataComponentType<? extends T> component, CallbackInfoReturnable<T> cir) {
-		if (component == MavApiDataComponents.AXOLOTL_VARIANT) {
-			cir.setReturnValue(castComponentValue(component, this.getVariant()));
+	<T> void mavapi$get(DataComponentType<? extends T> type, CallbackInfoReturnable<T> cir) {
+		if (type == MavApiDataComponents.AXOLOTL_VARIANT) {
+			cir.setReturnValue(castComponentValue(type, this.mavapi$getVariant()));
 		}
 	}
 
 	@Inject(method = "applyImplicitComponents", at = @At("HEAD"))
-	void mavapi$applyImplicitComponents(DataComponentGetter componentGetter, CallbackInfo ci) {
-		this.applyImplicitComponentIfPresent(componentGetter, MavApiDataComponents.AXOLOTL_VARIANT);
+	void mavapi$applyImplicitComponents(DataComponentGetter components, CallbackInfo ci) {
+		this.applyImplicitComponentIfPresent(components, MavApiDataComponents.AXOLOTL_VARIANT);
 	}
 
 	@Inject(method = "applyImplicitComponent", at = @At("HEAD"), cancellable = true)
-	<T> void mavapi$applyImplicitComponent(DataComponentType<T> component, T value, CallbackInfoReturnable<Boolean> cir) {
-		if (component == MavApiDataComponents.AXOLOTL_VARIANT) {
-			this.setVariant(castComponentValue(MavApiDataComponents.AXOLOTL_VARIANT, value));
+	<T> void mavapi$applyImplicitComponent(DataComponentType<T> type, T value, CallbackInfoReturnable<Boolean> cir) {
+		if (type == MavApiDataComponents.AXOLOTL_VARIANT) {
+			this.mavapi$setVariant(castComponentValue(MavApiDataComponents.AXOLOTL_VARIANT, value));
 			cir.setReturnValue(true);
 		}
 	}
 
 	// Basically identical to vanilla's except that we are using mavapi's AxolotlVariant
-	@Inject(method = "getBreedOffspring", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/animal/axolotl/Axolotl;setPersistenceRequired()V"), cancellable = true)
-	void mavapi$getBreedOffspring(ServerLevel level, AgeableMob otherParent, CallbackInfoReturnable<AgeableMob> cir, @Local Axolotl axolotl) {
+	@Inject(method = "getBreedOffspring", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/animal/axolotl/Axolotl;setPersistenceRequired()V"))
+	void mavapi$getBreedOffspring(ServerLevel level, AgeableMob partner, CallbackInfoReturnable<AgeableMob> cir, @Local Axolotl baby) {
 		Holder<AxolotlVariant> variant;
 		if (useRareVariant(this.random)) {
 			variant = AxolotlVariants.getRareSpawnVariant(registryAccess(), random);
 		} else {
-			variant = this.random.nextBoolean() ? this.getVariant() : AxolotlVariants.getVariant((Axolotl) otherParent);
+			variant = this.random.nextBoolean() ? this.mavapi$getVariant() : AxolotlVariants.getVariant((Axolotl) partner);
 		}
-		AxolotlVariants.setVariant(axolotl, variant);
+		AxolotlVariants.setVariant(baby, variant);
 	}
 
 	// Use mavapi's component instead of vanilla's.
 	@Redirect(method = "saveToBucketTag", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;copyFrom(Lnet/minecraft/core/component/DataComponentType;Lnet/minecraft/core/component/DataComponentGetter;)V"))
-	<T> void mavapi$saveToBucketTag(ItemStack instance, DataComponentType<T> componentType, DataComponentGetter componentGetter) {
-		instance.copyFrom(MavApiDataComponents.AXOLOTL_VARIANT, componentGetter);
+	<T> void mavapi$saveToBucketTag(ItemStack instance, DataComponentType<T> type, DataComponentGetter source) {
+		instance.copyFrom(MavApiDataComponents.AXOLOTL_VARIANT, source);
 	}
 
 	@Override
-	public void setVariant(Holder<AxolotlVariant> holder) {
+	public void mavapi$setVariant(Holder<AxolotlVariant> holder) {
 		this.entityData.set(DATA_VARIANT_ID, holder);
 	}
 
 	@Override
-	public Holder<AxolotlVariant> getVariant() {
+	public Holder<AxolotlVariant> mavapi$getVariant() {
 		return this.entityData.get(DATA_VARIANT_ID);
 	}
 
@@ -206,12 +206,12 @@ public abstract class AxolotlMixin extends LivingEntity implements AxolotlExtens
 		}
 
 		@Override
-		public void setVariants(Holder<AxolotlVariant>[] variants) {
+		public void mavapi$setVariants(Holder<AxolotlVariant>[] variants) {
 			this.variants = variants;
 		}
 
 		@Override
-		public Holder<AxolotlVariant> getVariant(RandomSource random) {
+		public Holder<AxolotlVariant> mavapi$getVariant(RandomSource random) {
 			return this.variants[random.nextInt(this.variants.length)];
 		}
 	}

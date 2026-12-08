@@ -10,6 +10,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
 
 public interface AxolotlGroupDataExtension {
-	void setVariants(Holder<AxolotlVariant>[] variants);
-	public Holder<AxolotlVariant> getVariant(RandomSource random);
+	void mavapi$setVariants(Holder<AxolotlVariant>[] variants);
+	public Holder<AxolotlVariant> mavapi$getVariant(RandomSource random);
 }

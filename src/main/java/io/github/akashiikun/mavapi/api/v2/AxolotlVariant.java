@@ -9,11 +9,16 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.core.Holder;
+
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-//~ if >=26.2 'import net.minecraft.resources.RegistryFixedCodec;' -> 'import net.minecraft.core.registries.codec.RegistryFixedCodec;'
+//? if >=26.3 {
 import net.minecraft.core.registries.codec.RegistryFixedCodec;
+ //?} else {
+/*import net.minecraft.resources.RegistryFixedCodec;
+*///?}
+
 import net.minecraft.world.entity.variant.PriorityProvider;
 import net.minecraft.world.entity.variant.SpawnCondition;
 import net.minecraft.world.entity.variant.SpawnContext;
