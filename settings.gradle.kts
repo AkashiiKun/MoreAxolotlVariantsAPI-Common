@@ -14,10 +14,10 @@ pluginManagement {
     plugins {
         // Both loom variants: the remap alias for obfuscated Minecraft, the no-remap marker for
         // 1.21.11+. The version projects pick one at apply time (see build.<loader>.gradle.kts).
-        id("net.fabricmc.fabric-loom") version "1.18-SNAPSHOT"
-        id("net.fabricmc.fabric-loom-remap") version "1.18-SNAPSHOT"
-        id("org.relativitymc.neo-loom") version "1.18-SNAPSHOT"
-        id("org.relativitymc.neo-loom-remap") version "1.18-SNAPSHOT"
+        id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT"
+        id("net.fabricmc.fabric-loom-remap") version "1.19-SNAPSHOT"
+        id("org.relativitymc.neo-loom") version "1.19-SNAPSHOT"
+        id("org.relativitymc.neo-loom-remap") version "1.19-SNAPSHOT"
         id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 
         // modstitch-toolkit (https://github.com/isXander/modstitch-toolkit)
@@ -49,6 +49,7 @@ stonecutter {
         match("26.1.2", "fabric", "neoforge")
         match("26.2", "fabric", "neoforge")
         match("26.3", "fabric", "neoforge")
+        match("26.4", "fabric", "neoforge")
 
         vcsVersion = "1.21.11-fabric"
     }

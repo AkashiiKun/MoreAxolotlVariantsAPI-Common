@@ -9,7 +9,7 @@ plugins {
     // own plugin through build.<loader>.gradle.kts, and the versions come from pluginManagement.
 }
 
-stonecutter active "26.3-neoforge"
+stonecutter active "1.21.11-fabric"
 
 stonecutter parameters {
     val (version, loader) = current.project.split('-', limit = 2)

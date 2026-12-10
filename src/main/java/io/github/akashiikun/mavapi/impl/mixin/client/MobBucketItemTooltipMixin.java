@@ -14,10 +14,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 //? if >=26.2 {
-import net.minecraft.locale.Language;
-//?} else {
-/*import net.minecraft.client.resources.language.I18n;
-*///?}
+/*import net.minecraft.locale.Language;
+*///?} else {
+import net.minecraft.client.resources.language.I18n;
+//?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MobBucketItem;

@@ -4,7 +4,7 @@
 // More Axolotl Variants API distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
 // You should have received a copy of the GNU Lesser General Public License along with More Axolotl Variants API. If not, see <https://www.gnu.org/licenses/>.
 //? if neoforge && >=1.21.6 {
-package io.github.akashiikun.mavapi.impl.mixin;
+/*package io.github.akashiikun.mavapi.impl.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import net.neoforged.neoforge.common.CommonHooks;
@@ -21,4 +21,4 @@ public class CommonHooksMixin {
 		return valid || mixinsInjectingEda.contains("io.github.akashiikun.mavapi.impl.mixin.AxolotlMixin");
 	}
 }
-//?}
+*///?}

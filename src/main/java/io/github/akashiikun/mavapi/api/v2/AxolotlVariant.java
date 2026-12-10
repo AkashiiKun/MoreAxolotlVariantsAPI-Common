@@ -17,10 +17,10 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 //? if >=26.3 {
-import net.minecraft.core.registries.codec.RegistryFixedCodec;
- //?} else {
-/*import net.minecraft.resources.RegistryFixedCodec;
-*///?}
+/*import net.minecraft.core.registries.codec.RegistryFixedCodec;
+ *///?} else {
+import net.minecraft.resources.RegistryFixedCodec;
+//?}
 
 //? if >=1.21.5 {
 import net.minecraft.world.entity.variant.PriorityProvider;
@@ -30,10 +30,10 @@ import net.minecraft.world.entity.variant.SpawnPrioritySelectors;
 
 import java.util.List;
 
-public record AxolotlVariant(ClientAsset/*? if >=1.21.9 {*/.ResourceTexture/*?}*/ assetInfo, /*? if >=26.1 {*/ClientAsset.ResourceTexture babyTexture,/*?}*/ SpawnPrioritySelectors spawnConditions, boolean rare) implements PriorityProvider<SpawnContext, SpawnCondition> {
-	public static final Codec<AxolotlVariant> DIRECT_CODEC = RecordCodecBuilder.create(instance -> instance.group(ClientAsset/*? if >=1.21.9 {*/.ResourceTexture/*?}*/.DEFAULT_FIELD_CODEC.forGetter(AxolotlVariant::assetInfo), /*? if >=26.1 {*/ClientAsset.ResourceTexture.CODEC.fieldOf("baby_asset_id").forGetter(AxolotlVariant::babyTexture),/*?}*/ SpawnPrioritySelectors.CODEC.fieldOf("spawn_conditions").forGetter(AxolotlVariant::spawnConditions), Codec.BOOL.optionalFieldOf("rare", false).forGetter(AxolotlVariant::rare)).apply(instance, AxolotlVariant::new));
+public record AxolotlVariant(ClientAsset/*? if >=1.21.9 {*/.ResourceTexture/*?}*/ assetInfo, /*? if >=26.1 {*//*ClientAsset.ResourceTexture babyTexture,*//*?}*/ SpawnPrioritySelectors spawnConditions, boolean rare) implements PriorityProvider<SpawnContext, SpawnCondition> {
+	public static final Codec<AxolotlVariant> DIRECT_CODEC = RecordCodecBuilder.create(instance -> instance.group(ClientAsset/*? if >=1.21.9 {*/.ResourceTexture/*?}*/.DEFAULT_FIELD_CODEC.forGetter(AxolotlVariant::assetInfo), /*? if >=26.1 {*//*ClientAsset.ResourceTexture.CODEC.fieldOf("baby_asset_id").forGetter(AxolotlVariant::babyTexture),*//*?}*/ SpawnPrioritySelectors.CODEC.fieldOf("spawn_conditions").forGetter(AxolotlVariant::spawnConditions), Codec.BOOL.optionalFieldOf("rare", false).forGetter(AxolotlVariant::rare)).apply(instance, AxolotlVariant::new));
 	// this is from the server to the client?
-	public static final Codec<AxolotlVariant> NETWORK_CODEC = RecordCodecBuilder.create(instance -> instance.group(ClientAsset/*? if >=1.21.9 {*/.ResourceTexture/*?}*/.DEFAULT_FIELD_CODEC.forGetter(AxolotlVariant::assetInfo) /*? if >=26.1 {*/,ClientAsset.ResourceTexture.CODEC.fieldOf("baby_asset_id").forGetter(AxolotlVariant::babyTexture)/*?}*/).apply(instance, AxolotlVariant::new));
+	public static final Codec<AxolotlVariant> NETWORK_CODEC = RecordCodecBuilder.create(instance -> instance.group(ClientAsset/*? if >=1.21.9 {*/.ResourceTexture/*?}*/.DEFAULT_FIELD_CODEC.forGetter(AxolotlVariant::assetInfo) /*? if >=26.1 {*//*,ClientAsset.ResourceTexture.CODEC.fieldOf("baby_asset_id").forGetter(AxolotlVariant::babyTexture)*//*?}*/).apply(instance, AxolotlVariant::new));
 	//?} else {
 /*public record AxolotlVariant(Identifier assetId, boolean rare) {
 	// The datapack key names are the same at every version: resources are copied verbatim, so one JSON has
@@ -48,8 +48,8 @@ public record AxolotlVariant(ClientAsset/*? if >=1.21.9 {*/.ResourceTexture/*?}*
 	public static final StreamCodec<RegistryFriendlyByteBuf, Holder<AxolotlVariant>> STREAM_CODEC;
 
 	//? if >=1.21.5 {
-	private AxolotlVariant(ClientAsset/*? if >=1.21.9 {*/.ResourceTexture/*?}*/ assetInfo /*? if >=26.1 {*/, ClientAsset.ResourceTexture babyTexture/*?}*/) {
-		this(assetInfo, /*? if >=26.1 {*/babyTexture, /*?}*/ SpawnPrioritySelectors.EMPTY, false);
+	private AxolotlVariant(ClientAsset/*? if >=1.21.9 {*/.ResourceTexture/*?}*/ assetInfo /*? if >=26.1 {*//*, ClientAsset.ResourceTexture babyTexture*//*?}*/) {
+		this(assetInfo, /*? if >=26.1 {*//*babyTexture, *//*?}*/ SpawnPrioritySelectors.EMPTY, false);
 	}
 
 	public List<PriorityProvider.Selector<SpawnContext, SpawnCondition>> selectors() {
@@ -65,10 +65,10 @@ public record AxolotlVariant(ClientAsset/*? if >=1.21.9 {*/.ResourceTexture/*?}*
 	// instead of reaching for assetInfo()/babyTexture(), which only exist from 1.21.5 up.
 	public Identifier texturePath(boolean baby) {
 		//? if >=26.1 {
-		return baby ? this.babyTexture().texturePath() : this.assetInfo().texturePath();
-		//?} else if >=1.21.5 {
-		/*return this.assetInfo().texturePath();
-		*///?} else {
+		/*return baby ? this.babyTexture().texturePath() : this.assetInfo().texturePath();
+		*///?} else if >=1.21.5 {
+		return this.assetInfo().texturePath();
+		//?} else {
 		/*// ClientAsset is gone at 1.21.1, so the path it would have produced is rebuilt here: the asset id
 		// with "textures/" in front and ".png" on the end. The baby flag is ignored, because vanilla has no
 		// baby axolotl textures at this version and the baby ids in the shipped datapack entries only resolve
