@@ -1,5 +1,14 @@
+import dev.isxander.mtk.manifests.spec.NeoForgeModsTomlSpec
+import dev.isxander.mtk.manifests.task.ManifestGenerateTask
 import net.fabricmc.loom.api.LoomGradleExtensionAPI
 import org.gradle.kotlin.dsl.the
+import tools.jackson.core.util.DefaultIndenter
+import tools.jackson.core.util.DefaultPrettyPrinter
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.dataformat.toml.TomlMapper
+import java.nio.charset.StandardCharsets
 
 plugins {
     id("org.relativitymc.neo-loom") apply false
@@ -110,6 +119,29 @@ manifests {
             modId.set("neoforge")
             versionRange("[${prop("deps.neo_loader")},)")
             required()
+        }
+    }
+}
+
+// https://github.com/isXander/modstitch-toolkit/blob/01dbb89a28131375eb2c514585b055cfd62c414d/modstitch-manifests/src/main/kotlin/dev/isxander/mtk/manifests/gen/NeoForgeModsTomlGenerator.kt#L6
+tasks.withType(ManifestGenerateTask::class).all {
+    doLast {
+        val tomlMapper = TomlMapper.builder().defaultPrettyPrinter(
+            DefaultPrettyPrinter()
+                .withArrayIndenter(DefaultIndenter.SYSTEM_LINEFEED_INSTANCE)).build();
+        val toml = tomlMapper.readTree(outputFile.asFile.get().readText(StandardCharsets.UTF_8))
+        val list : JsonNode? = toml.get("mods")
+        var found = false
+        list?.forEach { it ->
+            val spec = spec.get() as NeoForgeModsTomlSpec
+            if (it.get("modId").isString && it.get("modId").stringValue() == spec.modId.get()) {
+                (it as ObjectNode)["iconFile"] = JsonNodeFactory.instance.stringNode(spec.logoFile.get())
+                found = true
+                return@forEach
+            }
+        }
+        if (found) {
+            outputFile.asFile.get().writeText(tomlMapper.writeValueAsString(toml))
         }
     }
 }
