@@ -1,0 +1,13 @@
+{
+  "mavapi.mod.minecraft": "Minecraft",
+
+  "mavapi.variant.minecraft.lucy": "Pink",
+  "mavapi.variant.minecraft.wild": "Braun",
+  "mavapi.variant.minecraft.gold": "Gold",
+  "mavapi.variant.minecraft.cyan": "Türkis",
+  "mavapi.variant.minecraft.blue": "Blau",
+
+  "mavapi.bucket.format": "%2$s, %1$s (%3$s)",
+  "mavapi.bucket.translation.baby": "Baby",
+  "mavapi.bucket.translation.adult": "Erwachsen"
+}
