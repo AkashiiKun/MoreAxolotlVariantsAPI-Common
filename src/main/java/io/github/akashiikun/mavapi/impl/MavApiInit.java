@@ -19,7 +19,8 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+//~ if >=26.3 'DataPackRegistryEvent.NewRegistry' -> 'NewDatapackRegistryEvent'
+import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -56,8 +57,10 @@ public class MavApiInit {
 
 	//? if neoforge {
 	@SubscribeEvent
-	public void event(DataPackRegistryEvent.NewRegistry event) {
-		event.dataPackRegistry(MavApiRegistries.AXOLOTL_VARIANT, AxolotlVariant.DIRECT_CODEC, AxolotlVariant.NETWORK_CODEC);
+	//~ if >=26.3 'DataPackRegistryEvent.NewRegistry' -> 'NewDatapackRegistryEvent'
+	public void event(NewDatapackRegistryEvent event) {
+		//~ if >=26.3 'dataPackRegistry' -> 'worldRegistry'
+		event.worldRegistry(MavApiRegistries.AXOLOTL_VARIANT, AxolotlVariant.DIRECT_CODEC, AxolotlVariant.NETWORK_CODEC);
 	}
 
 	@SubscribeEvent

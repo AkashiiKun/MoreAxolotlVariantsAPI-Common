@@ -83,4 +83,4 @@ deps.fabric_loader = "0.19.5"
 
 [neoforge."26.3"]
 mod.mc_compat = "[26.3, 26.4)"
-deps.neo_loader = "26.3.0.13-beta"
+deps.neo_loader = "26.3.0.118"
