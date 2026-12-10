@@ -8,6 +8,6 @@
   "mavapi.variant.minecraft.blue": "Blau",
 
   "mavapi.bucket.format": "%2$s, %1$s (%3$s)",
-  "mavapi.bucket.translation.baby": "Junges",
+  "mavapi.bucket.translation.baby": "Baby",
   "mavapi.bucket.translation.adult": "Erwachsen"
 }
