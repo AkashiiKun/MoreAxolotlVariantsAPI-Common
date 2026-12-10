@@ -108,6 +108,8 @@ public class MixinConfigPlugin implements IMixinConfigPlugin {
 				// Go backwards until we hit a label
 				AbstractInsnNode from = IntStream.iterate(readAdditionalSaveData.instructions.indexOf(node), i -> i >= 0, i -> i - 1).filter(i -> readAdditionalSaveData.instructions.get(i) instanceof LabelNode).mapToObj(i -> (LabelNode) readAdditionalSaveData.instructions.get(i)).findFirst().orElse(null);//readAdditionalSaveData.instructions.get(readAdditionalSaveData.instructions.indexOf(node) - 1);
 				AbstractInsnNode to = null;
+
+				//? if >=1.21.2 {
 				boolean getTheNextOne = false;
 
 				// Find a CHECKCAST, then get the instruction after that (which is an Axolotl#setVariant(Axolotl.Variant) call)
@@ -121,6 +123,22 @@ public class MixinConfigPlugin implements IMixinConfigPlugin {
 						getTheNextOne = true;
 					}
 				}
+				//?} else {
+				/*// No CHECKCAST at 1.21.1: the read is ldc "Variant" -> CompoundTag.getInt -> Variant.byId
+				// -> Axolotl#setVariant, so the slice is bounded by the first INVOKEVIRTUAL on the Axolotl
+				// itself after the ldc. Matching any INVOKEVIRTUAL would stop at CompoundTag.getInt and leave
+				// the if unbalanced, which breaks the class file. Without an end node the strip deletes the
+				// rest of the method.
+				for (AbstractInsnNode instruction : readAdditionalSaveData.instructions) {
+					if (readAdditionalSaveData.instructions.indexOf(instruction) > readAdditionalSaveData.instructions.indexOf(node)
+							&& instruction instanceof MethodInsnNode insnNode
+							&& insnNode.getOpcode() == Opcodes.INVOKEVIRTUAL
+							&& insnNode.owner.equals(targetClass.name)) {
+						to = instruction;
+						break;
+					}
+				}
+				*///?}
 				InsnList list = new InsnList();
 
 				Textifier printer = new Textifier();
@@ -184,4 +202,29 @@ public class MixinConfigPlugin implements IMixinConfigPlugin {
 		}
 	}
 
+	// sponge-mixin 0.8.7 (the 1.21.1 mixin) declares every IMixinConfigPlugin method as abstract;
+	// they only became default methods in 0.9.2+. Writing them out here compiles on both, and the
+	// bodies match the newer defaults.
+	@Override
+	public String getRefMapperConfig() {
+		return null;
+	}
+
+	@Override
+	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+		return true;
+	}
+
+	@Override
+	public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
+	}
+
+	@Override
+	public List<String> getMixins() {
+		return null;
+	}
+
+	@Override
+	public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+	}
 }

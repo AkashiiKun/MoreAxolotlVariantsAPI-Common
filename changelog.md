@@ -1,13 +1,14 @@
-# More Axolotl Variants API 2.3.2
+# More Axolotl Variants API 2.4.0
 
-### 2.3.2 targets
+### 2.4.0 targets
 
-|        | Fabric | NeoForge |
-|:-------|--------|----------|
-| 26.3   | ✅      | ❌        |
-| 26.2   | ✅      | ❌        |
-| 26.1.1 | ✅      | ❌        |
+|         | Fabric | NeoForge |
+|:--------|--------|----------|
+| 1.21.11 | ✅      | ✅        |
+| 26.1.2  | ✅      | ✅        |
+| 26.2    | ✅      | ✅        |
+| 26.3    | ✅      | ✅        |
 
 ### Changes
 
-- Add support for Minecraft 26.3.
+- Bump Version

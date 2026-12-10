@@ -9,12 +9,23 @@ import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class AxolotlMigrationsImpl {
 	public static final Map<Identifier, Identifier> namesToMigrate = new HashMap<>();
+	// Only the parse is cached. V1AxolotlMigrations.register can add entries to namesToMigrate at any
+	// time, so caching the migration result would go stale; the parse does not depend on the map.
+	// ConcurrentHashMap because the read fallback made this map writable from the client render path
+	// (model resolver, tooltip) as well as the datafixer, so two threads can computeIfAbsent at once.
+	// It is still unbounded: every distinct NBT string seen lives for the process lifetime.
+	private static final Map<String, Identifier> parsedNames = new ConcurrentHashMap<>();
+
+	public static Identifier migrateIdentifier(String oldName) {
+		Identifier parsed = parsedNames.computeIfAbsent(oldName, Identifier::parse);
+		return namesToMigrate.getOrDefault(parsed, parsed);
+	}
 
 	public static String migrateName(String oldName) {
-		Identifier oldNameAsAnIdentifier = Identifier.parse(oldName);
-		return namesToMigrate.getOrDefault(oldNameAsAnIdentifier, oldNameAsAnIdentifier).toString();
+		return migrateIdentifier(oldName).toString();
 	}
 }

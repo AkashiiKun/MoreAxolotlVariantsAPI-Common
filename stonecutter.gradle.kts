@@ -1,42 +1,61 @@
 plugins {
-    base
-    kotlin("jvm") version "2.2.21" apply false
-
+    // No `base`/`java` here: the stonecutter root must not be a buildable project.
     id("dev.kikugie.stonecutter")
 
-    val modstitchVersion = "0.8.5"
-    id("dev.isxander.modstitch.base") version modstitchVersion apply false
-//    id("net.fabricmc.fabric-loom") version "1.15-SNAPSHOT" apply false
-
-    id("me.modmuss50.mod-publish-plugin") version "2.2.0" apply false
-    id("org.ajoberstar.grgit") version "5.0.+" apply false
+    // No Loom here on purpose. Fabric Loom and Neo Loom share the class name
+    // net.fabricmc.loom.LoomRemapGradlePlugin, so if both jars end up on one project's buildscript
+    // classpath, Neo Loom's plugin descriptor resolves to Fabric Loom's class and plain Fabric Loom
+    // is applied instead (which is why `forgeUserdev` was missing). Each version project gets its
+    // own plugin through build.<loader>.gradle.kts, and the versions come from pluginManagement.
 }
-stonecutter active file("versions/current")
+
+stonecutter active "26.3-neoforge"
+
+stonecutter parameters {
+    val (version, loader) = current.project.split('-', limit = 2)
+
+    // Version- and loader-specific values from stonecutter.properties.toml
+    properties {
+        tags(version, loader)
+    }
+
+    // Constants for the `//? if fabric` / `//? if neoforge` switches in the source
+    constants {
+        match(loader, "fabric", "neoforge")
+    }
+
+    replacements {
+        // The source is written in the modern `Identifier` spelling, so the rewrite runs on the older
+        // branch. `ModelIdentifier` becomes `ModelResourceLocation` under the same rule.
+        string(current.parsed < "1.21.11") {
+            replace("Identifier", "ResourceLocation")
+        }
+
+        string(current.parsed >= "1.21.11") {
+            replace("import net.minecraft.Util;", "import net.minecraft.util.Util;")
+        }
+
+        string(current.parsed >= "26.1") {
+            replace("FabricTrackedDataRegistry", "FabricEntityDataRegistry")
+        }
+
+        // Minecraft is deobfuscated from 26.1 on, so the access widener has no mappings namespace to
+        // remap into and must use the official names. Must match the `deobfuscated` gate in
+        // build.<loader>.gradle.kts, otherwise loom rejects the header.
+        string(current.parsed >= "26.1") {
+            replace("accessWidener v1 named", "accessWidener v1 official")
+        }
+
+        string(current.parsed >= "26.2") {
+            replace("logoFile", "iconFile")
+        }
+    }
+}
 
 allprojects {
     repositories {
-        maven("https://maven.terraformersmc.com")
-        maven("https://maven.isxander.dev/releases")
-        maven("https://maven.isxander.dev/snapshots")
-        maven("https://maven.quiltmc.org/repository/release")
-        exclusiveContent {
-            forRepository { maven("https://thedarkcolour.github.io/KotlinForForge/") }
-            filter { includeGroup("thedarkcolour") }
-        }
-        maven("https://oss.sonatype.org/content/repositories/snapshots/")
+        mavenCentral()
     }
 }
 
-stonecutter {
-    parameters {
-        fun String.propDefined() = project(node.metadata.project).findProperty(this)?.toString()?.isNotBlank() ?: false
-        constants["mod-menu"] = findProperty("deps.modMenu") != null
-    }
-}
-
-version = property("modVersion") as String
-
-tasks.clean {
-    delete(layout.buildDirectory.dir("finalJars"))
-}
-
+version = property("mod.version") as String

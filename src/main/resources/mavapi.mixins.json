@@ -17,6 +17,8 @@
   ],
   "client": [
     "client.AxolotlRendererMixin",
-    "client.ItemModelResolverMixin"
+    "client.ItemModelResolverMixin",
+    "client.ModelBakeryMixin",
+    "client.MobBucketItemTooltipMixin"
   ]
 }
