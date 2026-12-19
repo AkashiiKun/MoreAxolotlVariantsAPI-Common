@@ -19,8 +19,8 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
-//~ if >=26.3 'DataPackRegistryEvent.NewRegistry' -> 'NewDatapackRegistryEvent'
-import net.neoforged.neoforge.registries.DataPackRegistryEvent.NewRegistry;
+//~ if >=26.3 'DataPackRegistryEvent' -> 'NewDatapackRegistryEvent'
+import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
