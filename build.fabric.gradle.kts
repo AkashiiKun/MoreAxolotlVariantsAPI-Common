@@ -7,6 +7,7 @@ plugins {
     id("dev.isxander.mtk.manifests")
     id("dev.isxander.mtk.modrepos")
     id("me.modmuss50.mod-publish-plugin")
+    `maven-publish`
 }
 
 fun prop(key: String): String = sc.properties.get<String>(key)
@@ -182,11 +183,13 @@ publishMods {
     file.set(modJarFiles)
     displayName.set("${prop("mod.version")} (${sc.current.version} Fabric)")
     changelog.set(if (changelogFile.exists()) changelogFile.readText() else "")
-    type.set(when {
-        "alpha" in prop("mod.version") -> ALPHA
-        "beta" in prop("mod.version") -> BETA
-        else -> STABLE
-    })
+    type.set(
+        when {
+            "alpha" in prop("mod.version") -> ALPHA
+            "beta" in prop("mod.version") -> BETA
+            else -> STABLE
+        }
+    )
     modLoaders.add("fabric")
     dryRun.set(cfToken == null && mrToken == null && prop("runDry").toBoolean())
 
@@ -208,6 +211,16 @@ publishMods {
             accessToken.set(mrToken)
             minecraftVersionList(prop("mod.mc_releases"))
             announcementTitle.set("Download ${sc.current.version} for Fabric from Modrinth")
+        }
+    }
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            from(components["java"])
+            groupId = "io.github.akashiikun"
+            artifactId = "mavapi-fabric"
         }
     }
 }

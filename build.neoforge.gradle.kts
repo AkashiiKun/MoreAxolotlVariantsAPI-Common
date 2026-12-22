@@ -16,6 +16,7 @@ plugins {
     id("dev.isxander.mtk.manifests")
     id("dev.isxander.mtk.modrepos")
     id("me.modmuss50.mod-publish-plugin")
+    `maven-publish`
 }
 
 fun prop(key: String): String = sc.properties.get<String>(key)
@@ -205,6 +206,16 @@ publishMods {
             accessToken.set(mrToken)
             minecraftVersionList(prop("mod.mc_releases"))
             announcementTitle.set("Download ${sc.current.version} for NeoForge from Modrinth")
+        }
+    }
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            from(components["java"])
+            groupId = "io.github.akashiikun"
+            artifactId = "mavapi-neoforge"
         }
     }
 }
