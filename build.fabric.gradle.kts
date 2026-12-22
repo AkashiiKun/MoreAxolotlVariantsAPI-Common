@@ -220,7 +220,8 @@ publishing {
         create<MavenPublication>("maven") {
             from(components["java"])
             groupId = "io.github.akashiikun"
-            artifactId = "mavapi-fabric"
+            artifactId = "mavapi"
+            this.version ="${project.version}-fabric"
         }
     }
 }

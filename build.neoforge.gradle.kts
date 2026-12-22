@@ -215,7 +215,8 @@ publishing {
         create<MavenPublication>("maven") {
             from(components["java"])
             groupId = "io.github.akashiikun"
-            artifactId = "mavapi-neoforge"
+            artifactId = "mavapi"
+            version ="${project.version}-neoforge"
         }
     }
 }
